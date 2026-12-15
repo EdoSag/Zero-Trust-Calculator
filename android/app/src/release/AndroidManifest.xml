@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The build people install cannot reach the internet: whatever a
+         library asks, INTERNET is taken out here. Only the debug and
+         profile builds keep it, for Flutter's own tools (hot reload, the
+         debugger). CI checks the built APK for it. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+</manifest>
