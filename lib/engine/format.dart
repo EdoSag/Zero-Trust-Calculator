@@ -119,12 +119,21 @@ String formatTyped(String text) {
 String formatTokens(List<Token> tokens) {
   final out = StringBuffer();
   Token? before;
-  for (final token in tokens) {
+  for (var i = 0; i < tokens.length; i++) {
+    final token = tokens[i];
     switch (token) {
       case NumberToken(:final text):
         out.write(formatTyped(text));
       case ValueToken(:final value):
-        out.write(formatValue(value));
+        // A carried answer is one number, so −2 squared is 4. Written bare
+        // as −2² it would read as −(2²), so it goes in brackets before a
+        // power, a square or a factorial.
+        final shown = formatValue(value);
+        final bracket =
+            shown.startsWith('−') &&
+            i + 1 < tokens.length &&
+            _bindsTighterThanSign(tokens[i + 1]);
+        out.write(bracket ? '($shown)' : shown);
       case OperatorToken(:final op):
         // A minus that is a sign sits against its number: 2 × −3, (−5).
         final sign =
@@ -150,6 +159,15 @@ String formatTokens(List<Token> tokens) {
   }
   return out.toString();
 }
+
+/// Whether [next] takes hold of a number before a minus sign in front of
+/// it does: the `^`, `²` and `!` after −2 in `−2²`.
+bool _bindsTighterThanSign(Token next) => switch (next) {
+  OperatorToken(:final op) => op == Operator.power,
+  PostfixToken(:final postfix) =>
+    postfix == Postfix.square || postfix == Postfix.factorial,
+  _ => false,
+};
 
 /// An answer as shown, turned into what other apps read as a number:
 /// `1,234.5` becomes `1234.5` and `−2` becomes `-2`.

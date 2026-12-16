@@ -107,6 +107,19 @@ void main() {
     );
   });
 
+  test('a carried answer below zero goes in brackets before ^, ² and !', () {
+    final minusTwo = ValueToken(CalcValue.fromInt(-2));
+    List<Token> after(String rest) => [minusTwo, ...sum(rest)];
+    expect(formatTokens(after('²')), '(−2)²');
+    expect(formatTokens(after('^3')), '(−2)^3');
+    expect(formatTokens(after('!')), '(−2)!');
+    expect(formatTokens(after('+2')), '−2 + 2');
+    expect(formatTokens(after('%')), '−2%');
+    expect(formatTokens([...sum('2^'), minusTwo]), '2^−2');
+    expect(formatTokens([minusTwo]), '−2');
+    expect(formatTokens([ValueToken(CalcValue.fromInt(2)), ...sum('²')]), '2²');
+  });
+
   test('an answer for other apps', () {
     expect(plainNumber('1,234,567.5'), '1234567.5');
     expect(plainNumber('−2.5'), '-2.5');

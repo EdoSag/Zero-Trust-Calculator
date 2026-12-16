@@ -262,6 +262,16 @@ class CalcValue {
   ];
 
   double _radians(AngleUnit unit) {
+    final a = exact;
+    if (unit == AngleUnit.degrees && a != null) {
+      // Whole turns add nothing. Take them out of the exact angle before it
+      // becomes a double, which would lose the digits that set the angle:
+      // 10^20 + 1 degrees is 281°, but as a double it is 280°.
+      final turns = a.numerator ~/ (a.denominator * BigInt.from(360));
+      var rest = a - Rational.fromBigInt(turns * BigInt.from(360));
+      if (rest.isNegative) rest += Rational.fromInt(360);
+      return rest.toDouble() * math.pi / 180;
+    }
     final value = _finite(approx);
     if (unit == AngleUnit.radians) return value;
     // Whole turns add nothing, and taking them out first keeps large
