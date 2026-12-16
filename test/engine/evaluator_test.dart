@@ -177,6 +177,15 @@ void main() {
       expect(answer('sin(0.5)'), '0.00872653549837');
     });
 
+    test('in degrees, huge angles keep every digit of the angle', () {
+      // 10^20 + 1 degrees is 281°; as a double it would be 280°.
+      expect(answer('sin(10^20+1)'), '−0.981627183448');
+      expect(answer('cos(10^20+1)'), '0.190808995377');
+      expect(answer('tan(10^20+1)'), '−5.14455401597');
+      expect(answer('sin(−(10^20+1))'), '0.981627183448');
+      expect(answer('sin(10^20+0.5)'), '−0.983254907564');
+    });
+
     test('in radians', () {
       const rad = AngleUnit.radians;
       expect(answer('sin(π)', angle: rad), '0');
